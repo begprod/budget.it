@@ -106,6 +106,10 @@ onMounted(() => {
 }
 
 .menu-bar__update-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--rounded-md);
+
   button {
     position: relative;
     z-index: 10;
