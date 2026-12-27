@@ -1,5 +1,62 @@
 # Changelog
 
+## 0.25.0
+
+### Features
+
+- shopping list bulk delete checked items button with confirmation
+
+## 0.24.2
+
+### Bug fixes
+
+- fix menu bar and update button styles
+- fix build (invalid css variable)
+
+### Other
+
+- update packages
+
+## 0.24.1
+
+### Bug fixes
+
+- move update app button to menu bar
+
+### Other
+
+- update packages
+
+## 0.24.0
+
+### Features
+
+- expense delete items by swipe
+
+## 0.23.0
+
+### Bug fixes
+
+- remove page reload after data import
+
+## 0.22.1
+
+### Other
+
+- change month switch buttons position
+
+## 0.22.0
+
+### Features
+
+- add update app button
+
+## 0.21.1
+
+### Bug fixes
+
+- shopping list last item shadow
+
 ## 0.21.0
 
 ### Features
