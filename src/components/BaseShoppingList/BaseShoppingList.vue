@@ -14,6 +14,26 @@
     />
   </div>
 
+  <div v-if="checkedItemsCount > 0" class="shopping-list-clear">
+    <BaseButton
+      class="shopping-list-clear__button"
+      :class="{ 'shopping-list-clear__button_confirming': isClearConfirming }"
+      data-test-id="clear-checked-button"
+      @click="handleClearCheckedClick"
+    >
+      <template #leftIcon>
+        <Trash2 class="icon icon_md" />
+      </template>
+      <template #text>
+        {{
+          isClearConfirming
+            ? `Tap again to delete (${checkedItemsCount})`
+            : `Delete checked (${checkedItemsCount})`
+        }}
+      </template>
+    </BaseButton>
+  </div>
+
   <BaseEmptyListMessage v-if="!shoppingItems.length">
     <template #icon>
       <PackageSearch class="icon icon_sm" />
@@ -24,14 +44,17 @@
 
 <script setup lang="ts">
 import type { IShoppingItem } from '@/types';
-import { watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useDragAndDrop, dragAndDrop } from '@formkit/drag-and-drop/vue';
-import { PackageSearch } from 'lucide-vue-next';
+import { PackageSearch, Trash2 } from 'lucide-vue-next';
 import BaseShoppingListControls from '@/components/BaseShoppingListControls/BaseShoppingListControls.vue';
 import BaseShoppingListItem from '@/components/BaseShoppingListItem/BaseShoppingListItem.vue';
+import BaseButton from '@/components/ui/controls/BaseButton/BaseButton.vue';
 import BaseEmptyListMessage from '@/components/ui/BaseEmptyListMessage/BaseEmptyListMessage.vue';
 import { useShoppingListStore } from '@/stores';
+
+const CLEAR_CONFIRM_TIMEOUT = 5000;
 
 const shoppingListStore = useShoppingListStore();
 
@@ -79,6 +102,52 @@ const remove = (itemId: IShoppingItem['id']) => {
   }
 };
 
+const isClearConfirming = ref(false);
+let confirmTimerId: ReturnType<typeof setTimeout> | undefined;
+
+const checkedItemsCount = computed(() => listItems.value.filter((item) => item.isDone).length);
+
+const stopConfirmTimer = () => {
+  if (confirmTimerId !== undefined) {
+    clearTimeout(confirmTimerId);
+
+    confirmTimerId = undefined;
+  }
+};
+
+const resetClearConfirmation = () => {
+  isClearConfirming.value = false;
+
+  stopConfirmTimer();
+};
+
+const handleClearCheckedClick = () => {
+  if (!isClearConfirming.value) {
+    isClearConfirming.value = true;
+
+    stopConfirmTimer();
+
+    confirmTimerId = setTimeout(resetClearConfirmation, CLEAR_CONFIRM_TIMEOUT);
+
+    return;
+  }
+
+  resetClearConfirmation();
+
+  for (let index = listItems.value.length - 1; index >= 0; index -= 1) {
+    if (listItems.value[index]?.isDone) {
+      listItems.value.splice(index, 1);
+    }
+  }
+};
+
+watch(
+  () => listItems.value.filter((item) => item.isDone).map((item) => item.id),
+  resetClearConfirmation,
+);
+
+onUnmounted(stopConfirmTimer);
+
 defineExpose({
   listItems,
 });
@@ -90,5 +159,23 @@ defineExpose({
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.shopping-list-clear__button {
+  transition-property: color, background-color, border-color, box-shadow;
+}
+
+.shopping-list-clear__button_confirming {
+  color: var(--color-typo-secondary);
+  background-color: var(--color-bg-alert);
+  border-color: var(--color-bg-alert);
+
+  &:hover {
+    box-shadow: none;
+  }
+
+  &:focus {
+    color: var(--color-typo-secondary);
+  }
 }
 </style>
