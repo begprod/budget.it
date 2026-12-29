@@ -7,46 +7,40 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount } from 'vue';
-import { storeToRefs } from 'pinia';
-import { useCommonStore, useSettingsStore, useCalendarStore, useExpensesStore } from '@/stores';
+import { onBeforeMount, onUnmounted } from 'vue';
+import { useSettingsStore, useCalendarStore, useExpensesStore } from '@/stores';
 import BaseLayout from '@/components/layouts/BaseLayout/BaseLayout.vue';
 import BaseExpenses from '@/components/BaseExpenses/BaseExpenses.vue';
 
-const commonStore = useCommonStore();
 const settingsStore = useSettingsStore();
 const calendarStore = useCalendarStore();
 const expensesStore = useExpensesStore();
-const { lastCalendarUpdateDate } = storeToRefs(commonStore);
-const { setLastUpdateDate } = commonStore;
 const { initMonthlyDailyBudgetObject } = settingsStore;
-const { initCalendar } = calendarStore;
+const { ensureCalendar } = calendarStore;
 const { initExpensesObject } = expensesStore;
 
-onBeforeMount(() => {
-  const updateDate = new Date().toLocaleDateString();
+const syncCalendarData = () => {
+  const updated = ensureCalendar();
 
-  setLastUpdateDate(updateDate);
-  initCalendar();
+  if (updated) {
+    initExpensesObject();
+    initMonthlyDailyBudgetObject();
+  }
+};
+
+onBeforeMount(() => {
+  ensureCalendar();
   initMonthlyDailyBudgetObject();
   initExpensesObject();
 
-  window.addEventListener('focus', tabFocusHandler);
+  window.addEventListener('focus', syncCalendarData);
+  window.addEventListener('visibilitychange', syncCalendarData);
 });
 
-const tabFocusHandler = () => {
-  if (!lastCalendarUpdateDate.value) {
-    return;
-  }
-
-  const currentDate = new Date().toLocaleDateString();
-
-  if (currentDate !== lastCalendarUpdateDate.value) {
-    setLastUpdateDate(currentDate);
-    initCalendar();
-    initExpensesObject();
-  }
-};
+onUnmounted(() => {
+  window.removeEventListener('focus', syncCalendarData);
+  window.removeEventListener('visibilitychange', syncCalendarData);
+});
 </script>
 
 <style scoped>

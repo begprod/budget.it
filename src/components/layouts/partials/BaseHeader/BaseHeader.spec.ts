@@ -2,14 +2,20 @@
 import { name, version } from '../../../../../package.json';
 import type { ComponentWrapperType } from '@/types';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { mount, RouterLinkStub } from '@vue/test-utils';
 import BaseHeader from '@/components/layouts/partials/BaseHeader/BaseHeader.vue';
 
 describe('BaseHeader', () => {
   let wrapper: ComponentWrapperType<typeof BaseHeader>;
 
   const createComponent = () => {
-    wrapper = mount(BaseHeader);
+    wrapper = mount(BaseHeader, {
+      global: {
+        stubs: {
+          RouterLink: RouterLinkStub,
+        },
+      },
+    });
   };
 
   beforeEach(() => {
@@ -24,6 +30,12 @@ describe('BaseHeader', () => {
     const nameEl = wrapper.find('[data-test-id="name"]');
 
     expect(nameEl.text()).toContain(name);
+  });
+
+  it('should link logo to home route', () => {
+    const logoLink = wrapper.findComponent(RouterLinkStub);
+
+    expect(logoLink.props('to')).toEqual({ name: 'home' });
   });
 
   it('should contain version from package.json', () => {

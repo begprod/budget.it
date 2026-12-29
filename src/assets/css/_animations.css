@@ -95,3 +95,126 @@
     background-position: 0% 50%;
   }
 }
+
+/* View Transitions API */
+:root {
+  --view-transition-duration: 0.36s;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-slide-out-left {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+}
+
+@keyframes vt-slide-in-from-right {
+  from {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes vt-slide-out-right {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+
+@keyframes vt-slide-in-from-left {
+  from {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(app-header),
+::view-transition-new(app-header),
+::view-transition-old(menu-bar),
+::view-transition-new(menu-bar) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Sequential out-in transition: old content leaves completely before the new one enters */
+::view-transition-old(page-content) {
+  mix-blend-mode: normal;
+  animation-name: vt-fade-out;
+  animation-duration: calc(var(--view-transition-duration) / 2);
+  animation-delay: 0s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+::view-transition-new(page-content) {
+  mix-blend-mode: normal;
+  animation-name: vt-fade-in;
+  animation-duration: calc(var(--view-transition-duration) / 2);
+  animation-delay: calc(var(--view-transition-duration) / 2);
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+}
+
+:root[data-view-transition-direction='next']::view-transition-old(page-content) {
+  animation-name: vt-slide-out-left;
+}
+
+:root[data-view-transition-direction='next']::view-transition-new(page-content) {
+  animation-name: vt-slide-in-from-right;
+}
+
+:root[data-view-transition-direction='prev']::view-transition-old(page-content) {
+  animation-name: vt-slide-out-right;
+}
+
+:root[data-view-transition-direction='prev']::view-transition-new(page-content) {
+  animation-name: vt-slide-in-from-left;
+}
+
+/* Hide elements leaving via Vue transitions so they do not bleed into the new snapshot */
+:is(.view-transitioning, :active-view-transition) [class*='-leave-active'] {
+  display: none !important;
+}

@@ -1,5 +1,5 @@
 <template>
-  <BaseFormBar @submit="submitNewCurrency(newCurrencyInput.value)" data-test-id="currency-add-form">
+  <BaseFormBar data-test-id="currency-add-form" @submit="submitNewCurrency(newCurrencyInput.value)">
     <template #input>
       <BaseInput
         id="currency-input"
@@ -28,7 +28,7 @@ import { Plus } from 'lucide-vue-next';
 import { useCommonStore, useSettingsStore } from '@/stores';
 import BaseInput from '@/components/ui/controls/BaseInput/BaseInput.vue';
 import BaseButton from '@/components/ui/controls/BaseButton/BaseButton.vue';
-import BaseFormBar from '@/components//BaseFormBar/BaseFormBar.vue';
+import BaseFormBar from '@/components/BaseFormBar/BaseFormBar.vue';
 
 const commonStore = useCommonStore();
 const settingsStore = useSettingsStore();

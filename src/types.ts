@@ -2,7 +2,6 @@ import type { RemovableRef } from '@vueuse/core';
 import { mount } from '@vue/test-utils';
 
 export interface ICommonStore {
-  lastCalendarUpdateDate: RemovableRef<string>;
   lastBackupDate: RemovableRef<string | null>;
   isAddExpenseInputVisible: boolean;
   toast: IToast;
@@ -12,6 +11,7 @@ export interface ICalendarStore {
   currentMonthIndex: number;
   months: Array<IMonth>;
   days: Array<IDay>;
+  lastGeneratedDate: string;
 }
 
 export interface IMonth {

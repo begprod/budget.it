@@ -1,77 +1,110 @@
 import { createPinia, setActivePinia, storeToRefs } from 'pinia';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { useCalendarStore } from '@/stores/calendar/calendar';
 
 describe('Calendar store', () => {
-  const pinia = createPinia();
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
 
-  setActivePinia(pinia);
+  it('should generate months and days on empty state', () => {
+    const calendarStore = useCalendarStore();
+    const { months, days, getCurrentDay } = storeToRefs(calendarStore);
 
-  const calendarStore = useCalendarStore();
-  const {
-    currentMonthIndex,
-    months,
-    days,
-    getCurrentDay,
-    getMonthByIndex,
-    getNextMonthsFromCurrent,
-    getPreviousMonthsFromCurrent,
-  } = storeToRefs(calendarStore);
-  const {
-    initCalendar,
-    getAllDaysByMonthId,
-    increaseCurrentMonthIndex,
-    decreaseCurrentMonthIndex,
-  } = calendarStore;
-
-  it('should generate months and days', () => {
-    initCalendar();
-
+    expect(calendarStore.ensureCalendar()).toBe(true);
     expect(months.value.length).toEqual(7);
     expect(months.value[0].isFuture).toBe(true);
     expect(days.value.length).greaterThan(200);
-  });
 
-  it('should get all days by month id for current months', () => {
-    const monthId = months.value[1].id;
-    const daysByMonthId = getAllDaysByMonthId(monthId);
-
-    expect(daysByMonthId.length).greaterThanOrEqual(28);
-  });
-
-  it('should get current day', () => {
     const currentDay = days.value.find((day) => day.isCurrent);
 
     expect(getCurrentDay.value).toEqual(currentDay);
   });
 
-  it('should get months from month array by index', () => {
-    const currentMonth = months.value[currentMonthIndex.value];
+  it('should not regenerate calendar twice on the same day without force', () => {
+    const calendarStore = useCalendarStore();
 
-    expect(getMonthByIndex.value).toEqual(currentMonth);
+    expect(calendarStore.ensureCalendar()).toBe(true);
+    const monthsRef = calendarStore.months;
+    const daysRef = calendarStore.days;
+
+    expect(calendarStore.ensureCalendar()).toBe(false);
+    expect(calendarStore.months).toBe(monthsRef);
+    expect(calendarStore.days).toBe(daysRef);
+
+    expect(calendarStore.initCalendar()).toBe(true);
+    expect(calendarStore.months).not.toBe(monthsRef);
   });
 
-  it('should get next month from current', () => {
-    const nextMonth = months.value[currentMonthIndex.value - 1];
+  it('should get all days by month id and month by index', () => {
+    const calendarStore = useCalendarStore();
 
-    expect(getNextMonthsFromCurrent.value).toEqual(nextMonth);
+    calendarStore.initCalendar();
+
+    const monthId = calendarStore.months[1].id;
+    const daysByMonthId = calendarStore.getAllDaysByMonthId(monthId);
+
+    expect(daysByMonthId.length).greaterThanOrEqual(28);
+    expect(calendarStore.getMonthByIndex).toEqual(
+      calendarStore.months[calendarStore.currentMonthIndex],
+    );
+    expect(calendarStore.getMonthIndexById(monthId)).toBe(1);
+    expect(calendarStore.getMonthIndexById('unknown')).toBe(-1);
   });
 
-  it('should get previous month from current', () => {
-    const previousMonth = months.value[currentMonthIndex.value + 1];
+  it('should expose next and previous month getters', () => {
+    const calendarStore = useCalendarStore();
 
-    expect(getPreviousMonthsFromCurrent.value).toEqual(previousMonth);
+    calendarStore.initCalendar();
+    calendarStore.setCurrentMonthIndex(2);
+
+    const { getNextMonthFromCurrent, getPreviousMonthFromCurrent } = storeToRefs(calendarStore);
+
+    expect(getNextMonthFromCurrent.value).toEqual(calendarStore.months[1]);
+    expect(getPreviousMonthFromCurrent.value).toEqual(calendarStore.months[3]);
   });
 
-  it('should increase current month index', () => {
-    increaseCurrentMonthIndex();
+  it('should preserve selected month on rebuild and fallback to isCurrent when it drops out of window', () => {
+    const calendarStore = useCalendarStore();
 
-    expect(currentMonthIndex.value).toEqual(2);
+    calendarStore.initCalendar();
+    const preservedId = calendarStore.months[3].id;
+
+    calendarStore.setCurrentMonthIndex(3);
+    expect(calendarStore.ensureCalendar(true)).toBe(true);
+    expect(calendarStore.getMonthByIndex.id).toBe(preservedId);
+
+    const fakeMonth = { ...calendarStore.months[3], id: '019900' };
+
+    calendarStore.months = [fakeMonth];
+    calendarStore.currentMonthIndex = 0;
+
+    expect(calendarStore.ensureCalendar(true)).toBe(true);
+    expect(calendarStore.getMonthByIndex.isCurrent).toBe(true);
+    expect(calendarStore.currentMonthIndex).toBe(
+      calendarStore.months.findIndex((month) => month.isCurrent),
+    );
   });
 
-  it('should decrease current month index', () => {
-    decreaseCurrentMonthIndex();
+  it('should validate setCurrentMonthIndex and reject future or out-of-range indexes', () => {
+    const calendarStore = useCalendarStore();
 
-    expect(currentMonthIndex.value).toEqual(1);
+    calendarStore.initCalendar();
+    calendarStore.setCurrentMonthIndex(1);
+
+    calendarStore.setCurrentMonthIndex(0);
+    expect(calendarStore.currentMonthIndex).toBe(1);
+
+    calendarStore.setCurrentMonthIndex(-1);
+    expect(calendarStore.currentMonthIndex).toBe(1);
+
+    calendarStore.setCurrentMonthIndex(calendarStore.months.length);
+    expect(calendarStore.currentMonthIndex).toBe(1);
+
+    calendarStore.setCurrentMonthIndex(1.5);
+    expect(calendarStore.currentMonthIndex).toBe(1);
+
+    calendarStore.setCurrentMonthIndex(3);
+    expect(calendarStore.currentMonthIndex).toBe(3);
   });
 });

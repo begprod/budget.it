@@ -8,21 +8,8 @@ describe('Common store', () => {
   setActivePinia(pinia);
 
   const commonStore = useCommonStore();
-  const {
-    setLastUpdateDate,
-    setLastBackupDate,
-    showAddExpenseInput,
-    hideAddExpenseInput,
-    setToast,
-  } = commonStore;
-  const { lastCalendarUpdateDate, lastBackupDate, isAddExpenseInputVisible, getToast } =
-    storeToRefs(commonStore);
-
-  it('should set last update date', () => {
-    setLastUpdateDate('2021-08-01');
-
-    expect(lastCalendarUpdateDate.value).toEqual('2021-08-01');
-  });
+  const { setLastBackupDate, showAddExpenseInput, hideAddExpenseInput, setToast } = commonStore;
+  const { lastBackupDate, isAddExpenseInputVisible, getToast } = storeToRefs(commonStore);
 
   it('should set last backup date', () => {
     setLastBackupDate('1 April 24 at 10:33');

@@ -20,7 +20,21 @@ module.exports = {
     quotes: ['error', 'single'],
     'no-multiple-empty-lines': 'error',
     semi: ['error', 'always'],
+    curly: ['error', 'all'],
+    'vue/attributes-order': 'error',
   },
+  overrides: [
+    {
+      files: ['*.ts', '*.tsx', '*.cts', '*.mts', '*.vue'],
+      excludedFiles: ['src/components/ui/BaseEmptyListMessage/BaseEmptyListMessage.vue'],
+      rules: {
+        '@typescript-eslint/consistent-type-imports': [
+          'error',
+          { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+        ],
+      },
+    },
+  ],
   globals: {
     global: true,
   },

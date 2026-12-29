@@ -9,15 +9,15 @@
       <BaseButton
         size="sm"
         theme="flat"
-        :is-disabled="!getPreviousMonthsFromCurrent"
-        @click="increaseCurrentMonthIndex"
+        :is-disabled="!getPreviousMonthFromCurrent"
         data-test-id="previous-month-button"
+        @click="handleMonthNavigate('prev')"
       >
         <template #leftIcon>
           <ChevronLeft class="icon icon_md" />
         </template>
         <template #text>
-          {{ getPreviousMonthsFromCurrent?.name }}
+          {{ getPreviousMonthFromCurrent?.name }}
         </template>
       </BaseButton>
 
@@ -25,9 +25,9 @@
         <BaseButton
           theme="brand"
           size="circle"
-          :is-disabled="!getMonthByIndex.isCurrent"
-          @click="showExpenseInputHandler()"
+          :is-disabled="!getMonthByIndex?.isCurrent"
           data-test-id="add-expense-button"
+          @click="showExpenseInputHandler()"
         >
           <template #rightIcon>
             <Banknote class="icon icon_lg" />
@@ -38,15 +38,15 @@
       <BaseButton
         size="sm"
         theme="flat"
-        :is-disabled="getNextMonthsFromCurrent.isFuture"
-        @click="decreaseCurrentMonthIndex"
+        :is-disabled="getNextMonthFromCurrent?.isFuture ?? true"
         data-test-id="next-month-button"
+        @click="handleMonthNavigate('next')"
       >
         <template #rightIcon>
           <ChevronRight class="icon icon_md" />
         </template>
         <template #text>
-          {{ getNextMonthsFromCurrent.name }}
+          {{ getNextMonthFromCurrent?.name }}
         </template>
       </BaseButton>
     </div>
@@ -54,19 +54,41 @@
 </template>
 
 <script setup lang="ts">
+import type { MonthNavigationDirection } from '@/helpers/monthNavigation/monthNavigation';
 import { nextTick } from 'vue';
 import { storeToRefs } from 'pinia';
-import BaseButton from '@/components/ui/controls/BaseButton/BaseButton.vue';
+import { isNavigationFailure, useRouter } from 'vue-router';
 import { Banknote, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import BaseButton from '@/components/ui/controls/BaseButton/BaseButton.vue';
 import { useCommonStore, useCalendarStore } from '@/stores';
+import { navigateToMonth } from '@/helpers/monthNavigation/monthNavigation';
 
+const router = useRouter();
 const commonStore = useCommonStore();
 const calendarStore = useCalendarStore();
 
 const { showAddExpenseInput } = commonStore;
-const { getMonthByIndex, getPreviousMonthsFromCurrent, getNextMonthsFromCurrent } =
+const { getMonthByIndex, getPreviousMonthFromCurrent, getNextMonthFromCurrent } =
   storeToRefs(calendarStore);
-const { increaseCurrentMonthIndex, decreaseCurrentMonthIndex } = calendarStore;
+
+const handleMonthNavigate = async (direction: MonthNavigationDirection): Promise<void> => {
+  const month =
+    direction === 'prev' ? getPreviousMonthFromCurrent.value : getNextMonthFromCurrent.value;
+
+  if (!month) {
+    return;
+  }
+
+  try {
+    await navigateToMonth(router, month.id, direction);
+  } catch (error) {
+    if (isNavigationFailure(error)) {
+      return;
+    }
+
+    throw error;
+  }
+};
 
 const showExpenseInputHandler = () => {
   showAddExpenseInput();
@@ -79,6 +101,7 @@ const showExpenseInputHandler = () => {
 
 defineExpose({
   showExpenseInputHandler,
+  handleMonthNavigate,
 });
 </script>
 
@@ -91,7 +114,7 @@ defineExpose({
   background: var(--color-bg-surface-glass);
   border-radius: var(--rounded-md);
   border: 1px solid var(--color-bg-border);
-  overlay: hidden;
+  overflow: hidden;
 }
 
 .expenses-list-controls__glass {

@@ -102,6 +102,7 @@ onMounted(() => {
   max-width: 425px;
   margin: 0 auto;
   padding: 0 1.25rem;
+  view-transition-name: menu-bar;
   z-index: 100;
 }
 

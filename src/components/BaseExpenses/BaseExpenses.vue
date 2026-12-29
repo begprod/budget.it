@@ -22,8 +22,8 @@
       <template #input>
         <BaseFormBar
           v-if="isAddExpenseInputVisible"
-          @submit="submitExpense(expense)"
           class="form-bar-add-expense"
+          @submit="submitExpense(expense)"
         >
           <template #input>
             <BaseInput

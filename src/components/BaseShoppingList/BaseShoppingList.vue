@@ -1,7 +1,7 @@
 <template>
   <BaseShoppingListControls />
 
-  <div v-if="shoppingItems.length > 0" class="shopping-list" ref="parentRef">
+  <div v-if="shoppingItems.length > 0" ref="parentRef" class="shopping-list">
     <BaseShoppingListItem
       v-for="item in shoppingItems"
       :key="item.id"

@@ -1,12 +1,12 @@
 <template>
   <header class="header">
     <div class="wrapper header__inner">
-      <a href="/budget.it/" class="logo">
+      <RouterLink :to="{ name: 'home' }" class="logo" view-transition>
         <span class="logo-gradient gradient-animation logo__title" data-test-id="name">
           {{ name }}
         </span>
         <span class="logo__subtitle" data-test-id="version"> v{{ version }} </span>
-      </a>
+      </RouterLink>
 
       <a
         class="header__github"
@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+import { RouterLink } from 'vue-router';
 import { name, version } from '../../../../../package.json';
 </script>
 
@@ -41,6 +42,7 @@ import { name, version } from '../../../../../package.json';
   background-color: var(--color-bg-surface-glass);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+  view-transition-name: app-header;
   z-index: 100;
 }
 

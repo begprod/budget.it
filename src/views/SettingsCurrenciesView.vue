@@ -4,8 +4,8 @@
   <div class="currencies">
     <BaseCurrencyItem
       v-for="currency in currencies"
-      :key="currency.name"
       :id="currency.name"
+      :key="currency.name"
       :label="currency.name"
       :value="currency.name"
       :is-selected="currency.isActive"

@@ -1,5 +1,5 @@
 <template>
-  <BaseFormBar @submit="submitDailyBudget(dailyBudgetInput.value)" data-test-id="daily-budget-form">
+  <BaseFormBar data-test-id="daily-budget-form" @submit="submitDailyBudget(dailyBudgetInput.value)">
     <template #input>
       <BaseInput
         id="daily-input"
@@ -29,7 +29,7 @@ import { Check } from 'lucide-vue-next';
 import { useCommonStore, useSettingsStore } from '@/stores';
 import BaseInput from '@/components/ui/controls/BaseInput/BaseInput.vue';
 import BaseButton from '@/components/ui/controls/BaseButton/BaseButton.vue';
-import BaseFormBar from '@/components//BaseFormBar/BaseFormBar.vue';
+import BaseFormBar from '@/components/BaseFormBar/BaseFormBar.vue';
 
 const commonStore = useCommonStore();
 const settingsStore = useSettingsStore();

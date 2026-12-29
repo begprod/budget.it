@@ -57,6 +57,7 @@ onBeforeMount(() => {
   margin: 0 auto;
   padding-bottom: 8rem;
   min-height: calc(100dvh + 200px);
+  view-transition-name: page-content;
   z-index: 10;
 }
 

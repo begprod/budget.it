@@ -4,7 +4,6 @@ import { useLocalStorage } from '@vueuse/core';
 
 export const useCommonStore = defineStore('common', {
   state: (): ICommonStore => ({
-    lastCalendarUpdateDate: useLocalStorage('budget.it:lastUpdateDate', ''),
     lastBackupDate: useLocalStorage('budget.it:lastBackupDate', null),
     isAddExpenseInputVisible: false,
     toast: {
@@ -19,9 +18,6 @@ export const useCommonStore = defineStore('common', {
   },
 
   actions: {
-    setLastUpdateDate(date: string) {
-      this.lastCalendarUpdateDate = date;
-    },
     setLastBackupDate(date: string) {
       this.lastBackupDate = date;
     },

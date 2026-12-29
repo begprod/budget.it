@@ -7,16 +7,17 @@ export const useCalendarStore = defineStore('calendar', {
     currentMonthIndex: 1,
     months: [],
     days: [],
+    lastGeneratedDate: '',
   }),
 
   getters: {
     getMonthByIndex: (state) => {
       return state.months[state.currentMonthIndex];
     },
-    getNextMonthsFromCurrent: (state) => {
+    getNextMonthFromCurrent: (state) => {
       return state.months[state.currentMonthIndex - 1];
     },
-    getPreviousMonthsFromCurrent: (state) => {
+    getPreviousMonthFromCurrent: (state) => {
       return state.months[state.currentMonthIndex + 1];
     },
     getAllDaysByMonthId:
@@ -27,16 +28,35 @@ export const useCalendarStore = defineStore('calendar', {
     getCurrentDay: (state) => {
       return state.days.find((day) => day.isCurrent);
     },
+    getMonthIndexById:
+      (state) =>
+      (monthId: string): number => {
+        return state.months.findIndex((month) => month.id === monthId);
+      },
   },
 
   actions: {
-    increaseCurrentMonthIndex() {
-      this.currentMonthIndex += 1;
+    setCurrentMonthIndex(index: number) {
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= this.months.length ||
+        this.months[index].isFuture
+      ) {
+        return;
+      }
+
+      this.currentMonthIndex = index;
     },
-    decreaseCurrentMonthIndex() {
-      this.currentMonthIndex -= 1;
-    },
-    initCalendar() {
+    ensureCalendar(force = false): boolean {
+      const todayKey = new Date().toLocaleDateString();
+
+      if (!force && this.months.length > 0 && this.lastGeneratedDate === todayKey) {
+        return false;
+      }
+
+      const selectedMonth = this.months[this.currentMonthIndex];
+      const selectedMonthId = selectedMonth ? selectedMonth.id : undefined;
       const monthsList = generateMonths(5);
       const daysList = generateDays(monthsList);
       const nextMonth = generateMonths(0, 1);
@@ -44,6 +64,22 @@ export const useCalendarStore = defineStore('calendar', {
 
       this.months = [...nextMonth, ...monthsList];
       this.days = [...nextMonthDays, ...daysList];
+
+      const selectedMonthIndex = selectedMonthId ? this.getMonthIndexById(selectedMonthId) : -1;
+      const currentMonthIndex = this.months.findIndex((month) => month.isCurrent);
+
+      if (selectedMonthIndex !== -1 && !this.months[selectedMonthIndex].isFuture) {
+        this.currentMonthIndex = selectedMonthIndex;
+      } else {
+        this.currentMonthIndex = currentMonthIndex !== -1 ? currentMonthIndex : 1;
+      }
+
+      this.lastGeneratedDate = todayKey;
+
+      return true;
+    },
+    initCalendar() {
+      return this.ensureCalendar(true);
     },
   },
 });

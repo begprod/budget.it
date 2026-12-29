@@ -13,8 +13,8 @@
       v-if="!isDefault"
       class="currency-item__button"
       title="delete currency"
-      @click="deleteCurrency(id)"
       :is-disabled="isSelected"
+      @click="deleteCurrency(id)"
     >
       <template #text>
         <X v-if="!isSelected" class="icon icon_sm" />

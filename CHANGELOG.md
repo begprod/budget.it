@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.26.0
+
+### Features
+
+- page transitions using View Transitions API
+- directional month switching animations
+- not found page for invalid months and unknown routes
+
+### Bug fixes
+
+- update calendar window and selected month on date change
+- sync current month with URL only after confirmed navigation
+- remove focus listeners leak on home view
+- prevent controls from crashing when month is missing
+- copy index.html to 404.html on build
+
+### Other
+
+- move month navigation routing logic to helpers
+- update AGENTS.md conventions and ESLint rules
+- remove dead last calendar update date code
+
 ## 0.25.0
 
 ### Features

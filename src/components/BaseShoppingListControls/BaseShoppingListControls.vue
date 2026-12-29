@@ -3,8 +3,8 @@
     <BaseFormBar @submit="submitItem">
       <template #input>
         <BaseInput
-          v-model="newItemInput.title"
           id="shopping-item-name-input"
+          v-model="newItemInput.title"
           type="text"
           placeholder="Enter item name"
           autocomplete="off"

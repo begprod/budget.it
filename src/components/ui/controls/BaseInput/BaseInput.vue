@@ -7,9 +7,9 @@
       :value="modelValue"
       :autocomplete="autocomplete"
       :class="isError ? 'input_error' : ''"
+      class="input"
       @input="inputHandler"
       @blur="blurHandler"
-      class="input"
     />
   </div>
 </template>
