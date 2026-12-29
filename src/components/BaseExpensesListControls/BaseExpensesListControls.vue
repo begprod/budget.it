@@ -114,7 +114,6 @@ defineExpose({
   background: var(--color-bg-surface-glass);
   border-radius: var(--rounded-md);
   border: 1px solid var(--color-bg-border);
-  overflow: hidden;
 }
 
 .expenses-list-controls__glass {
